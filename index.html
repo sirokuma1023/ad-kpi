@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KPI × 広告運用ゲーム（授業版）</title>
+  <style>
+    *{box-sizing:border-box} body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#f8fafc;color:#0f172a}
+    .wrap{max-width:1200px;margin:0 auto;padding:24px}
+    .panel,.card{background:#fff;border-radius:18px;box-shadow:0 2px 10px rgba(15,23,42,.07)}
+    .panel{padding:20px;margin-bottom:20px}
+    h1{margin:0 0 8px;font-size:28px} h2{margin:0 0 14px;font-size:20px}
+    .sub{color:#475569;line-height:1.6;margin:0}
+    .top{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+    .badge{background:#e2e8f0;border-radius:999px;padding:8px 12px;font-size:13px;font-weight:700}
+    .btn{border:none;background:#0f172a;color:#fff;padding:10px 14px;border-radius:12px;font-weight:700;cursor:pointer}
+    .btn.secondary{background:#fff;color:#0f172a;border:1px solid #cbd5e1}
+    .grid{display:grid;grid-template-columns:1.7fr 1fr;gap:20px}
+    .card{padding:18px}
+    .product{background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:14px}
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px}
+    .stat{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:10px}
+    .stat .l{font-size:12px;color:#64748b;font-weight:700}
+    .stat .v{font-size:20px;font-weight:800}
+    .choices{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+    .choice{border:2px solid #cbd5e1;border-radius:12px;padding:12px;cursor:pointer}
+    .choice.active{border-color:#0f172a;background:#f1f5f9}
+    .adbox{margin-top:10px;border:1px solid #e2e8f0;background:#f8fafc;border-radius:12px;padding:12px}
+    .row{display:grid;grid-template-columns:1fr 160px;gap:10px}
+    input{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:10px}
+    .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+    .kpi{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:10px}
+    .kpi .l{font-size:12px;color:#64748b;font-weight:700}
+    .kpi .v{font-size:18px;font-weight:800}
+    .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px}
+    .m{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:10px}
+    .m .l{font-size:12px;color:#64748b;font-weight:700}
+    .m .v{font-size:20px;font-weight:800}
+    .score{display:grid;gap:8px}
+    .score .r{display:flex;justify-content:space-between;background:#f8fafc;border-radius:10px;padding:10px}
+    .pill{border-radius:999px;padding:6px 10px;font-size:12px;font-weight:700;background:#e2e8f0}
+    .danger{background:#fee2e2} .good{background:#dcfce7} .neutral{background:#e2e8f0}
+    .history{font-size:13px;line-height:1.6}
+    .item{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px;margin-bottom:8px}
+    .event{border:2px dashed #94a3b8;border-radius:12px;padding:10px;margin-bottom:10px;background:#f1f5f9}
+    .teacher{background:#111827;color:#fff}
+    .teacher .row{display:flex;gap:10px;flex-wrap:wrap}
+    table{width:100%;border-collapse:collapse;margin-top:10px}
+    th,td{border-bottom:1px solid #334155;padding:6px;font-size:12px;text-align:left}
+    @media(max-width:900px){.grid{grid-template-columns:1fr}.choices,.kpis,.metrics,.stats{grid-template-columns:1fr 1fr}.row{grid-template-columns:1fr}}
+    @media(max-width:640px){.choices,.kpis,.metrics,.stats{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="panel">
+    <div class="top">
+      <div>
+        <h1>KPI × 広告運用ゲーム（授業版）</h1>
+        <p class="sub">5週で累計<strong>営業利益</strong>最大化。商品はランダム配布。方針3択＋広告費で意思決定。実績は毎週ブレます。</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <span class="badge" id="teamBadge">チーム: 未設定</span>
+        <span class="badge" id="turnBadge">第1週 / 全5週</span>
+        <button class="btn secondary" id="resetBtn">新しいゲーム</button>
+        <button class="btn" id="teacherToggle">教師モード</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- イベントカード -->
+  <div class="panel">
+    <div class="event" id="eventCard"></div>
+  </div>
+
+  <div class="grid">
+    <div>
+      <div class="card">
+        <h2>担当商品</h2>
+        <div class="product">
+          <div id="pName" style="font-size:20px;font-weight:800"></div>
+          <div id="pDesc" class="sub"></div>
+          <div class="stats">
+            <div class="stat"><div class="l">価格</div><div class="v" id="pPrice"></div></div>
+            <div class="stat"><div class="l">原価率</div><div class="v" id="pCost"></div></div>
+            <div class="stat"><div class="l">粗利/個</div><div class="v" id="pMargin"></div></div>
+            <div class="stat"><div class="l">特性</div><div class="v" id="pDiff"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>運用方針（3択）＋広告費</h2>
+        <div class="choices" id="choices"></div>
+        <div class="adbox">
+          <div class="row">
+            <div>
+              <label>広告費</label>
+              <input type="number" id="ad" min="5000" max="80000" step="1000" value="25000">
+            </div>
+            <div>
+              <label>基準</label>
+              <div class="pill" id="base"></div>
+            </div>
+          </div>
+        </div>
+        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <button class="btn" id="run">1週進める</button>
+          <span class="pill neutral" id="status">様子見</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>予測KPI（見込み）</h2>
+        <div class="kpis">
+          <div class="kpi"><div class="l">CTR</div><div class="v" id="ctr"></div></div>
+          <div class="kpi"><div class="l">CVR</div><div class="v" id="cvr"></div></div>
+          <div class="kpi"><div class="l">ROAS</div><div class="v" id="roas"></div></div>
+          <div class="kpi"><div class="l">ブレ幅</div><div class="v" id="var"></div></div>
+        </div>
+        <div class="metrics">
+          <div class="m"><div class="l">広告費</div><div class="v" id="mAd"></div></div>
+          <div class="m"><div class="l">クリック</div><div class="v" id="mClk"></div></div>
+          <div class="m"><div class="l">売上</div><div class="v" id="mRev"></div></div>
+          <div class="m"><div class="l">利益</div><div class="v" id="mProf"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <h2>累計スコア（勝敗＝利益）</h2>
+        <div class="score">
+          <div class="r"><span>利益</span><strong id="sProf">¥0</strong></div>
+          <div class="r"><span>売上</span><strong id="sRev">¥0</strong></div>
+          <div class="r"><span>販売数</span><strong id="sUnit">0</strong></div>
+          <div class="r"><span>広告費</span><strong id="sAd">¥0</strong></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>直近の結果（実績）</h2>
+        <div id="hist" class="history"></div>
+      </div>
+
+      <!-- 教師モード -->
+      <div class="card teacher" id="teacherBox" style="display:none">
+        <h2>教師モード（全チーム管理）</h2>
+        <div class="row">
+          <button class="btn" id="addTeam">チーム追加</button>
+          <button class="btn" id="resetAll">全リセット</button>
+          <span class="pill">現在: <span id="teamCount">0</span>チーム</span>
+        </div>
+        <table id="teamTable">
+          <thead><tr><th>チーム</th><th>商品</th><th>利益</th><th>売上</th><th>広告費</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const products=[
+ {id:'A',name:'A商品',desc:'低価格・高CVRだが高原価。売上は伸びるが利益は薄い。',price:1800,costRate:.72,baseCtr:.032,baseCvr:.10,diff:'売れやすい'},
+ {id:'B',name:'B商品',desc:'高単価・低CVR。件数少でも利益が残る。',price:6200,costRate:.38,baseCtr:.018,baseCvr:.045,diff:'やや難しい'},
+ {id:'C',name:'C商品',desc:'再建型。守り/標準で改善余地。攻めは崩れやすい。',price:3200,costRate:.43,baseCtr:.013,baseCvr:.03,diff:'再建余地'}
+];
+const strategies=[
+ {id:'safe',name:'守り',base:12000,ctr:-.003,cvr:.010,clk:.72},
+ {id:'balanced',name:'標準',base:25000,ctr:0,cvr:.003,clk:1.0},
+ {id:'agg',name:'攻め',base:45000,ctr:.004,cvr:-.012,clk:1.38}
+];
+const events=[
+ {name:'通常',ctr:0,cvr:0,clk:1.0,vol:.08,desc:'変化なし'},
+ {name:'追い風',ctr:.003,cvr:.004,clk:1.1,vol:.12,desc:'需要増・成約やや上昇'},
+ {name:'SNSバズ',ctr:.007,cvr:-.002,clk:1.22,vol:.18,desc:'露出増・質低下でCVR不安定'},
+ {name:'競合参入',ctr:-.002,cvr:-.004,clk:.9,vol:.10,desc:'効率悪化'},
+ {name:'レビュー好調',ctr:0,cvr:.012,clk:.98,vol:.07,desc:'成約上昇'},
+ {name:'需要低迷',ctr:-.003,cvr:-.006,clk:.85,vol:.11,desc:'全体低調'},
+ {name:'価格競争',ctr:.002,cvr:-.01,clk:1.05,vol:.14,desc:'クリック増・成約低下'},
+ {name:'繁忙期',ctr:.004,cvr:.006,clk:1.18,vol:.15,desc:'全面的に上振れやすい'}
+];
+
+const state={team:'未設定',p:null,str:'balanced',ad:25000,turn:1,max:5,h:[],s:{rev:0,prof:0,unit:0,ad:0},teams:[],teacher:false};
+
+const $=id=>document.getElementById(id);
+const yen=n=>`¥${Math.round(n).toLocaleString()}`;
+const pct=n=>`${(n*100).toFixed(1)}%`;
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const rnd=s=>{const x=Math.sin(s)*10000;return x-Math.floor(x)};
+
+function curEvent(){return events[(state.turn-1)%events.length]}
+function curStr(){return strategies.find(x=>x.id===state.str)}
+function synergy(){const m={A:{safe:-.003,balanced:0,agg:.006},B:{safe:.004,balanced:.003,agg:-.005},C:{safe:.012,balanced:.008,agg:-.012}};return m[state.p.id][state.str]}
+function budgetMul(){const r=state.ad/curStr().base;return clamp(Math.pow(r,.7),.65,1.75)}
+
+function simulate(real=false){
+ const p=state.p, s=curStr(), e=curEvent(), syn=synergy();
+ const ctr=clamp(p.baseCtr+s.ctr+e.ctr+syn*.35,.003,.08);
+ const cvr=clamp(p.baseCvr+s.cvr+e.cvr+syn,.003,.2);
+ let clk=Math.floor((p.id==='A'?900:p.id==='B'?420:340)*s.clk*e.clk*budgetMul());
+ let rctr=ctr, rcvr=cvr, varf=0;
+ if(real){
+  const seed=state.turn*97+state.ad*.01+p.price;
+  const r1=rnd(seed), r2=rnd(seed+11);
+  const v=e.vol;
+  const cv=1+((r1-.5)*2*v), vv=1+((r2-.5)*2*(v+.04));
+  clk=Math.max(0,Math.floor(clk*cv));
+  rctr=clamp(ctr*(1+((r1-.5)*.5)),.003,.08);
+  rcvr=clamp(cvr*vv,.003,.2);
+  varf=(Math.abs(cv-1)+Math.abs(vv-1))/2;
+ }
+ const orders=Math.floor(clk*rcvr);
+ const rev=orders*p.price;
+ const gp=rev*(1-p.costRate);
+ const prof=gp-state.ad;
+ const roas=state.ad>0?rev/state.ad:0;
+ return {ctr,cvr,rctr,rcvr,clk,orders,rev,gp,prof,roas,ad:state.ad,ename:e.name,edesc:e.desc,var:e.vol,varf};
+}
+
+function renderEvent(){const e=curEvent();$('eventCard').innerHTML=`<strong>イベント: ${e.name}</strong> — ${e.desc}（ブレ±${Math.round(e.vol*100)}%）`}
+function renderProduct(){const p=state.p;$('pName').textContent=p.name;$('pDesc').textContent=p.desc;$('pPrice').textContent=yen(p.price);$('pCost').textContent=Math.round(p.costRate*100)+'%';$('pMargin').textContent=yen(p.price*(1-p.costRate));$('pDiff').textContent=p.diff}
+function renderChoices(){const el=$('choices');el.innerHTML=strategies.map(s=>`<div class="choice ${s.id===state.str?'active':''}" data-id="${s.id}"><div style="font-weight:800">${s.name}</div><div class="sub">基準:${yen(s.base)}</div></div>`).join('');[...el.children].forEach(c=>c.onclick=()=>{state.str=c.dataset.id;state.ad=curStr().base;$('ad').value=state.ad;render()})}
+function renderPreview(){const r=simulate(false), s=curStr();$('turnBadge').textContent=`第${state.turn}週 / 全${state.max}週`;$('ctr').textContent=pct(r.ctr);$('cvr').textContent=pct(r.cvr);$('roas').textContent=r.roas.toFixed(2);$('var').textContent='±'+Math.round(r.var*100)+'%';$('mAd').textContent=yen(r.ad);$('mClk').textContent=r.clk.toLocaleString();$('mRev').textContent=yen(r.rev);$('mProf').textContent=yen(r.prof);$('base').textContent=`${s.name}基準:${yen(s.base)}`;const st=$('status');st.className='pill neutral';if(state.p.id==='C'&&state.str==='agg'){st.textContent='危険: Cに攻め';st.className='pill danger'}else if(r.prof<0){st.textContent='赤字見込み';st.className='pill danger'}else if(r.roas>=3){st.textContent='優秀';st.className='pill good'}else st.textContent='標準'}
+function renderScore(){ $('sProf').textContent=yen(state.s.prof);$('sRev').textContent=yen(state.s.rev);$('sUnit').textContent=state.s.unit;$('sAd').textContent=yen(state.s.ad);$('teamBadge').textContent='チーム:'+state.team }
+function renderHist(){const el=$('hist'); if(!state.h.length){el.innerHTML='<span class="sub">まだ結果なし</span>';return} el.innerHTML=state.h.slice().reverse().map(h=>`<div class="item"><div><strong>第${h.turn}週</strong> <span class="pill">${h.ename}</span></div><div>施策:${h.strategyName} / 広告費:${yen(h.ad)}</div><div>売上:${yen(h.rev)} 利益:${yen(h.prof)}</div><div>実績CTR ${pct(h.rctr)} / CVR ${pct(h.rcvr)} / ROAS ${h.roas.toFixed(2)}</div></div>`).join('') }
+
+// 教師モード
+function renderTeacher(){const box=$('teacherBox');box.style.display=state.teacher?'block':'none'; if(!state.teacher)return; $('teamCount').textContent=state.teams.length; const tb=$('teamTable').querySelector('tbody'); tb.innerHTML=state.teams.map(t=>`<tr><td>${t.name}</td><td>${t.product}</td><td>${yen(t.prof)}</td><td>${yen(t.rev)}</td><td>${yen(t.ad)}</td></tr>`).join('') }
+function addTeam(){const name=prompt('チーム名'); if(!name)return; const p=products[Math.floor(Math.random()*products.length)]; state.teams.push({name,product:p.name,rev:0,prof:0,ad:0}); renderTeacher()}
+function resetAll(){ if(!confirm('全チームをリセットします'))return; state.teams=[]; renderTeacher() }
+
+function run(){ if(state.turn>state.max)return; const r=simulate(true); state.h.push({turn:state.turn,...r,strategyName:curStr().name}); state.s.rev+=r.rev; state.s.prof+=r.prof; state.s.unit+=r.orders; state.s.ad+=r.ad; state.turn++; if(state.turn>state.max){ alert(`終了\n利益:${yen(state.s.prof)}`)} render() }
+
+function render(){renderEvent();renderProduct();renderChoices();renderPreview();renderScore();renderHist();renderTeacher()}
+
+// ランキング生成
+function generateRanking(){
+ if(state.teams.length===0)return;
+ const sorted=[...state.teams].sort((a,b)=>b.prof-a.prof);
+ let msg='最終順位（利益ベース）\n\n';
+ sorted.forEach((t,i)=>{
+   msg+=`${i+1}位 ${t.name} 利益:${yen(t.prof)} 売上:${yen(t.rev)}\n`;
+ });
+ msg+='\n詳細講評\n';
+ sorted.forEach(t=>{
+   const roas = t.ad>0 ? t.rev/t.ad : 0;
+   const marginRate = t.rev>0 ? t.prof/t.rev : 0;
+
+   let comment='';
+
+   if(t.prof<0){
+     if(roas<1.5){
+       comment='広告効率が低すぎる（ROAS低）。ターゲティング or 入札ミス。';
+     }else{
+       comment='広告費過多。効率は悪くないが投資過剰。';
+     }
+   }else{
+     if(marginRate<0.15){
+       comment='売上偏重。薄利構造（A型）。利益設計が弱い。';
+     }else if(roas>3){
+       comment='非常に優秀。高効率運用（B型）。無駄が少ない。';
+     }else if(roas>2){
+       comment='良好なバランス。安定運用。';
+     }else{
+       comment='黒字だが改善余地あり。広告費 or CVRを見直すべき。';
+     }
+   }
+
+   msg+=`${t.name}: ${comment}\n`;
+ });
+
+ msg+='\nKPI観点の解説\n';
+ msg+='・CTR：広告が当たっているか\n';
+ msg+='・CVR：商品・LPが強いか\n';
+ msg+='・ROAS：広告効率\n';
+ msg+='・利益：最終判断指標\n';
+
+ alert(msg);
+}
+
+// run修正
+function run(){ if(state.turn>state.max)return; const r=simulate(true); state.h.push({turn:state.turn,...r,strategyName:curStr().name}); state.s.rev+=r.rev; state.s.prof+=r.prof; state.s.unit+=r.orders; state.s.ad+=r.ad;
+
+ // 教師モード用データ反映
+ const team=state.teams.find(t=>t.name===state.team);
+ if(team){ team.rev+=r.rev; team.prof+=r.prof; team.ad+=r.ad; }
+
+ state.turn++;
+ if(state.turn>state.max){
+   generateRanking();
+ }
+ render() }
+
+// init
+$('run').onclick=run; $('resetBtn').onclick=start; $('ad').oninput=e=>{state.ad=clamp(+e.target.value||25000,5000,80000); e.target.value=state.ad; render()}; $('teacherToggle').onclick=()=>{state.teacher=!state.teacher; renderTeacher()}; $('addTeam').onclick=addTeam; $('resetAll').onclick=resetAll;
+
+function start(){ state.team=prompt('チーム名','Aチーム')||'Aチーム'; state.p=products[Math.floor(Math.random()*products.length)]; state.str='balanced'; state.ad=25000; $('ad').value=state.ad; state.turn=1; state.h=[]; state.s={rev:0,prof:0,unit:0,ad:0}; render() }
+start();
+</script>
+</body>
+</html>
